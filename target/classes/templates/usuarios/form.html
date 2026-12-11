@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Cadastro de Usuário</title>
+</head>
+<body>
+    <h1>Cadastro de Usuário</h1>
+    <form th:action="@{/usuarios/salvar}" th:object="${usuario}" method="post">
+        <input type="hidden" th:field="*{id}" />
+
+        <label>Nome:</label><br/>
+        <input type="text" th:field="*{nome}" required /><br/><br/>
+
+        <label>Username:</label><br/>
+        <input type="text" th:field="*{username}" required /><br/><br/>
+
+        <label>Lista de Desejos (Quer Jogar):</label><br/>
+        <div th:each="j : ${todosJogos}">
+            <input type="checkbox" th:field="*{querJogar}" th:value="${j.id}" />
+            <label th:text="${j.titulo}"></label>
+        </div>
+        <br/>
+
+        <button type="submit">Salvar</button>
+        <a th:href="@{/usuarios}">Cancelar</a>
+    </form>
+</body>
+</html>

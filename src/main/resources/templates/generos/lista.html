@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Lista de Gêneros</title>
+</head>
+<body>
+    <h1>Gêneros</h1>
+    <p>
+        <a th:href="@{/}">Início</a> |
+        <a th:href="@{/generos/novo}">Novo Gênero</a>
+    </p>
+
+    <form th:action="@{/generos}" method="get">
+        <input type="text" name="busca" th:value="${busca}" placeholder="Buscar gênero por nome..." />
+        <button type="submit">Buscar</button>
+        <a th:href="@{/generos}">Limpar</a>
+    </form>
+    <br/>
+
+    <table border="1" cellpadding="6">
+        <thead>
+            <tr>
+                <th>Nome</th>
+                <th>Descrição</th>
+                <th>Jogos Vinculados</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="g : ${generos}">
+                <td th:text="${g.nome}"></td>
+                <td th:text="${g.descricao}"></td>
+                <td>
+                    <span th:if="${#lists.isEmpty(g.jogos)}">-</span>
+                    <span th:each="j, stat : ${g.jogos}"
+                          th:text="${j.titulo + (!stat.last ? ', ' : '')}"></span>
+                </td>
+                <td>
+                    <a th:href="@{/generos/editar/{id}(id=${g.id})}">Editar</a> |
+                    <a th:href="@{/generos/deletar/{id}(id=${g.id})}">Excluir</a>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</body>
+</html>

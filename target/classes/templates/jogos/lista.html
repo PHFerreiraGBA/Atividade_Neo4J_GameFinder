@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Lista de Jogos</title>
+</head>
+<body>
+    <h1>Jogos</h1>
+    <p>
+        <a th:href="@{/}">Início</a> |
+        <a th:href="@{/jogos/novo}">Novo Jogo</a>
+    </p>
+
+    <form th:action="@{/jogos}" method="get">
+        <input type="text" name="busca" th:value="${busca}" placeholder="Buscar jogo por título..." />
+        <button type="submit">Buscar</button>
+        <a th:href="@{/jogos}">Limpar</a>
+    </form>
+    <br/>
+
+    <table border="1" cellpadding="6">
+        <thead>
+            <tr>
+                <th>AppID</th>
+                <th>Título</th>
+                <th>Ano</th>
+                <th>Gêneros</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="j : ${jogos}">
+                <td th:text="${j.appId != null ? j.appId : '-'}"></td>
+                <td th:text="${j.titulo}"></td>
+                <td th:text="${j.ano != null ? j.ano : '-'}"></td>
+                <td>
+                    <span th:if="${#lists.isEmpty(j.generos)}">-</span>
+                    <span th:each="g, stat : ${j.generos}"
+                          th:text="${g.nome + (!stat.last ? ', ' : '')}"></span>
+                </td>
+                <td>
+                    <a th:href="@{/jogos/editar/{id}(id=${j.id})}">Editar</a> |
+                    <a th:href="@{/jogos/deletar/{id}(id=${j.id})}">Excluir</a>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</body>
+</html>

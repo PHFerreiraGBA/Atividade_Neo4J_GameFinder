@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Lista de Usuários</title>
+</head>
+<body>
+    <h1>Usuários</h1>
+    <p>
+        <a th:href="@{/}">Início</a> |
+        <a th:href="@{/usuarios/novo}">Novo Usuário</a>
+    </p>
+
+    <form th:action="@{/usuarios}" method="get">
+        <input type="text" name="busca" th:value="${busca}" placeholder="Buscar por nome ou username..." />
+        <button type="submit">Buscar</button>
+        <a th:href="@{/usuarios}">Limpar</a>
+    </form>
+    <br/>
+
+    <table border="1" cellpadding="6">
+        <thead>
+            <tr>
+                <th>Nome</th>
+                <th>Username</th>
+                <th>Jogou (Nota / Status)</th>
+                <th>Quer Jogar</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="u : ${usuarios}">
+                <td th:text="${u.nome}"></td>
+                <td th:text="${u.username}"></td>
+                <td>
+                    <span th:if="${#lists.isEmpty(u.jogosJogados)}">-</span>
+                    <div th:each="rel : ${u.jogosJogados}">
+                        <strong th:text="${rel.jogo.titulo}"></strong>
+                        <span th:text="${' (' + (rel.status != null ? rel.status : '') + (rel.nota != null ? ' - Nota: ' + rel.nota : '') + ')'}"></span>
+                    </div>
+                </td>
+                <td>
+                    <span th:if="${#lists.isEmpty(u.querJogar)}">-</span>
+                    <span th:each="q, stat : ${u.querJogar}"
+                          th:text="${q.titulo + (!stat.last ? ', ' : '')}"></span>
+                </td>
+                <td>
+                    <a th:href="@{/usuarios/editar/{id}(id=${u.id})}">Editar</a> |
+                    <a th:href="@{/usuarios/deletar/{id}(id=${u.id})}">Excluir</a>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</body>
+</html>

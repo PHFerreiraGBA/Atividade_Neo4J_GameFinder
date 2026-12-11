@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Cadastro de Jogo</title>
+</head>
+<body>
+    <h1>Cadastro de Jogo</h1>
+    <form th:action="@{/jogos/salvar}" th:object="${jogo}" method="post">
+        <input type="hidden" th:field="*{id}" />
+
+        <label>AppID (Steam):</label><br/>
+        <input type="number" th:field="*{appId}" /><br/><br/>
+
+        <label>Título:</label><br/>
+        <input type="text" th:field="*{titulo}" required /><br/><br/>
+
+        <label>Ano de Lançamento:</label><br/>
+        <input type="number" th:field="*{ano}" required /><br/><br/>
+
+        <label>Gêneros:</label><br/>
+        <div th:each="g : ${generos}">
+            <input type="checkbox" th:field="*{generos}" th:value="${g.id}" />
+            <label th:text="${g.nome}"></label>
+        </div>
+        <br/>
+
+        <button type="submit">Salvar</button>
+        <a th:href="@{/jogos}">Cancelar</a>
+    </form>
+</body>
+</html>

@@ -1,0 +1,92 @@
+// Criando Gêneros
+MERGE (rpg:Genero {nome: "RPG"})
+MERGE (acao:Genero {nome: "Ação"})
+MERGE (indie:Genero {nome: "Indie"})
+MERGE (aventura:Genero {nome: "Aventura"})
+
+// Criando Jogos
+MERGE
+  (witcher:Jogo {appId: 292030, titulo: "The Witcher 3: Wild Hunt", ano: 2015})
+MERGE (elden:Jogo {appId: 1245620, titulo: "Elden Ring", ano: 2022})
+MERGE (hades:Jogo {appId: 1145360, titulo: "Hades", ano: 2020})
+MERGE (hollow:Jogo {appId: 367520, titulo: "Hollow Knight", ano: 2017})
+
+// Conectando Jogos aos seus Gêneros
+MERGE (witcher)-[:TEM_GENERO]->(rpg)
+MERGE (witcher)-[:TEM_GENERO]->(aventura)
+MERGE (elden)-[:TEM_GENERO]->(rpg)
+MERGE (elden)-[:TEM_GENERO]->(acao)
+MERGE (hades)-[:TEM_GENERO]->(indie)
+MERGE (hades)-[:TEM_GENERO]->(acao)
+MERGE (hollow)-[:TEM_GENERO]->(indie)
+MERGE (hollow)-[:TEM_GENERO]->(aventura);
+
+// Criando Usuários
+MERGE (barbara:Usuario {username: "barbara_banana", nome: "Bárbara"})
+MERGE (pedro:Usuario {username: "phferreiragba", nome: "Pedro"})
+MERGE (francois:Usuario {username: "bob_backfield", nome: "François"});
+
+// Opiniões da Bárbara
+MATCH (barbara:Usuario {username: "barbara_banana"})
+MATCH (witcher:Jogo {appId: 292030})
+MATCH (elden:Jogo {appId: 1245620})
+MATCH (hades:Jogo {appId: 1145360})
+
+MERGE
+  (barbara)-
+    [:JOGOU {
+        nota: 5.0,
+        review: "Melhor RPG que já joguei!",
+        status: "ZERADO",
+        data: date("2026-11-10")
+      }]->
+  (witcher)
+MERGE
+  (barbara)-
+    [:JOGOU {
+        nota: 4.5,
+        review: "Difícil mas viciante.",
+        status: "ZERADO",
+        data: date("2026-12-01")
+      }]->
+  (elden)
+MERGE (barbara)-[:QUER_JOGAR {adicionadoEm: date("2026-12-05")}]->(hades);
+
+// Opiniões de Pedro
+MATCH (pedro:Usuario {username: "phferreiragba"})
+MATCH (barbara:Usuario {username: "barbara_banana"})
+MATCH (hades:Jogo {appId: 1145360})
+MATCH (hollow:Jogo {appId: 367520})
+
+MERGE (pedro)-[:SEGUE]->(barbara)
+MERGE
+  (pedro)-
+    [:JOGOU {
+        nota: 5.0,
+        review: "Trilha sonora impecável.",
+        status: "ZERADO",
+        data: date("2026-12-02")
+      }]->
+  (hades)
+MERGE
+  (pedro)-
+    [:JOGOU {
+        nota: 4.0,
+        review: "Mapa gigante e lindo.",
+        status: "JOGANDO",
+        data: date("2026-12-07")
+      }]->
+  (hollow);
+
+// Padronização do Banco com a Interface
+
+// 1. Padroniza ano_lancamento ou ano para anoLancamento (convertendo para inteiro)
+MATCH (j:Jogo)
+WHERE j.ano_lancamento IS NOT NULL OR j.ano IS NOT NULL
+SET
+  j.anoLancamento =
+    toInteger(coalesce(j.anoLancamento, j.ano_lancamento, j.ano));
+
+// 2. Corrige setas invertidas entre Genero e Jogo para (Jogo)-[:TEM_GENERO]->(Genero)
+MATCH (g:Genero)-[:TEM_GENERO]->(j:Jogo)
+MERGE (j)-[:TEM_GENERO]->(g)

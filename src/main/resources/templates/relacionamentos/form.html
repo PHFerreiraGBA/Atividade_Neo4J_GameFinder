@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Relacionamentos - GameFinder</title>
+</head>
+<body>
+    <h1>Relacionamentos: Usuário &rarr; Jogo</h1>
+    <p><a th:href="@{/}">Voltar ao Início</a></p>
+
+    <p th:if="${param.sucesso != null}" style="color: green;">
+        <strong>Relacionamento atualizado com sucesso!</strong>
+    </p>
+
+    <h2>1. Registrar Jogo Jogado / Avaliação — [:JOGOU]</h2>
+    <form th:action="@{/relacionamentos/jogou}" method="post">
+        <label>Usuário:</label>
+        <select name="usuarioId" required>
+            <option value="">-- Selecione --</option>
+            <option th:each="u : ${usuarios}" th:value="${u.id}" th:text="${u.nome + ' (@' + u.username + ')'}"></option>
+        </select>
+
+        <label>Jogo:</label>
+        <select name="jogoId" required>
+            <option value="">-- Selecione --</option>
+            <option th:each="j : ${jogos}" th:value="${j.id}" th:text="${j.titulo}"></option>
+        </select>
+
+        <label>Status:</label>
+        <select name="status">
+            <option value="ZERADO">ZERADO</option>
+            <option value="JOGANDO">JOGANDO</option>
+            <option value="ABANDONADO">ABANDONADO</option>
+        </select>
+
+        <label>Nota (0 a 5):</label>
+        <input type="number" name="nota" step="0.5" min="0" max="5" placeholder="5.0" />
+
+        <label>Review:</label>
+        <input type="text" name="review" placeholder="Comentário curto..." />
+
+        <button type="submit">Salvar [:JOGOU]</button>
+    </form>
+
+    <br/>
+
+    <table border="1" cellpadding="6">
+        <thead>
+            <tr>
+                <th>Usuário</th>
+                <th>Jogo</th>
+                <th>Status</th>
+                <th>Nota</th>
+                <th>Review</th>
+                <th>Ação</th>
+            </tr>
+        </thead>
+        <tbody>
+            <th:block th:each="u : ${usuarios}">
+                <tr th:each="rel : ${u.jogosJogados}">
+                    <td th:text="${u.nome}"></td>
+                    <td th:text="${rel.jogo.titulo}"></td>
+                    <td th:text="${rel.status}"></td>
+                    <td th:text="${rel.nota != null ? rel.nota : '-'}"></td>
+                    <td th:text="${rel.review != null ? rel.review : '-'}"></td>
+                    <td>
+                        <form th:action="@{/relacionamentos/remover-jogou}" method="post" style="display:inline;">
+                            <input type="hidden" name="usuarioId" th:value="${u.id}" />
+                            <input type="hidden" name="jogoId" th:value="${rel.jogo.id}" />
+                            <button type="submit">Desvincular</button>
+                        </form>
+                    </td>
+                </tr>
+            </th:block>
+        </tbody>
+    </table>
+
+    <hr/>
+
+    <h2>2. Adicionar à Lista de Desejos — [:QUER_JOGAR]</h2>
+    <form th:action="@{/relacionamentos/quer-jogar}" method="post">
+        <label>Usuário:</label>
+        <select name="usuarioId" required>
+            <option value="">-- Selecione --</option>
+            <option th:each="u : ${usuarios}" th:value="${u.id}" th:text="${u.nome + ' (@' + u.username + ')'}"></option>
+        </select>
+
+        <label>Jogo:</label>
+        <select name="jogoId" required>
+            <option value="">-- Selecione --</option>
+            <option th:each="j : ${jogos}" th:value="${j.id}" th:text="${j.titulo}"></option>
+        </select>
+
+        <button type="submit">Adicionar [:QUER_JOGAR]</button>
+    </form>
+
+    <br/>
+
+    <table border="1" cellpadding="6">
+        <thead>
+            <tr>
+                <th>Usuário</th>
+                <th>Jogo</th>
+                <th>Ação</th>
+            </tr>
+        </thead>
+        <tbody>
+            <th:block th:each="u : ${usuarios}">
+                <tr th:each="q : ${u.querJogar}">
+                    <td th:text="${u.nome}"></td>
+                    <td th:text="${q.titulo}"></td>
+                    <td>
+                        <form th:action="@{/relacionamentos/remover-quer-jogar}" method="post" style="display:inline;">
+                            <input type="hidden" name="usuarioId" th:value="${u.id}" />
+                            <input type="hidden" name="jogoId" th:value="${q.id}" />
+                            <button type="submit">Desvincular</button>
+                        </form>
+                    </td>
+                </tr>
+            </th:block>
+        </tbody>
+    </table>
+</body>
+</html>
